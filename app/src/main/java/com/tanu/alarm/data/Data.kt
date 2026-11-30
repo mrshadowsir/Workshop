@@ -13,7 +13,9 @@ data class Alarm(
     val minute: Int,
     val days: Set<Int> = emptySet(),
     val label: String = "",
-    val enabled: Boolean = true
+    val enabled: Boolean = true,
+    /** 0 = normal, 1 = main default (delete nahi, pause ho sakta hai), 2 = backup (delete/pause nahi; main pause ho to apne aap ON) */
+    val lock: Int = 0
 )
 
 class AlarmStore(ctx: Context) {
@@ -32,7 +34,7 @@ class AlarmStore(ctx: Context) {
                 out.add(
                     Alarm(
                         o.getInt("id"), o.getInt("hour"), o.getInt("minute"), d,
-                        o.optString("label", ""), o.optBoolean("enabled", true)
+                        o.optString("label", ""), o.optBoolean("enabled", true), o.optInt("lock", 0)
                     )
                 )
             }
@@ -50,7 +52,7 @@ class AlarmStore(ctx: Context) {
                 JSONObject()
                     .put("id", a.id).put("hour", a.hour).put("minute", a.minute)
                     .put("days", JSONArray(a.days.toList()))
-                    .put("label", a.label).put("enabled", a.enabled)
+                    .put("label", a.label).put("enabled", a.enabled).put("lock", a.lock)
             )
         }
         prefs.edit().putString("list", arr.toString()).apply()
@@ -66,17 +68,23 @@ class AlarmStore(ctx: Context) {
 
     fun newId(): Int = (all().maxOfOrNull { it.id } ?: 0) + 1
 
-    /** Default: 7:00 AM roz (sab din). Sirf ek baar, aur agar pehle se na ho. */
-    fun seedDefault(ctx: Context) {
-        val st = SettingsStore(ctx)
-        if (st.seeded) return
-        st.seeded = true
-        val has = all().any { it.hour == 7 && it.minute == 0 && it.days.size == 7 }
-        if (!has) save(Alarm(newId(), 7, 0, (1..7).toSet(), "Good Morning Tanvi 💗", true))
+    /**
+     * Do default alarms (roz): 7:00 main (delete nahi, pause ho sakta hai) aur 8:00 backup (delete/pause nahi,
+     * main pause ho tabhi ON). Har app start par check hota hai.
+     */
+    fun ensureDefaults() {
+        var list = all()
+        val main = (list.firstOrNull { it.lock == 1 }
+            ?: list.firstOrNull { it.hour == 7 && it.minute == 0 && it.days.size == 7 && it.lock == 0 }?.copy(lock = 1)
+            ?: Alarm(newId(), 7, 0, (1..7).toSet(), "Good Morning Tanvi 💗", true, 1))
+        save(main)
+        list = all()
+        val bk = (list.firstOrNull { it.lock == 2 }
+            ?: list.firstOrNull { it.hour == 8 && it.minute == 0 && it.days.size == 7 && it.lock == 0 }?.copy(lock = 2)
+            ?: Alarm(newId(), 8, 0, (1..7).toSet(), "Backup 🔒", !main.enabled, 2))
+        save(bk.copy(enabled = !main.enabled))
     }
 }
-
-val DEFAULT_QUESTS = listOf("add", "sub", "mul")
 
 class SettingsStore(ctx: Context) {
     private val p = ctx.applicationContext.getSharedPreferences("tanu_settings", Context.MODE_PRIVATE)

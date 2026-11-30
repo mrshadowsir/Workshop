@@ -243,14 +243,18 @@ private fun AlarmCard(
                     buildString {
                         append(daysText(a.days))
                         if (a.label.isNotBlank()) append("  •  ").append(a.label)
+                        if (a.lock == 2) append("  •  7 baje wala pause ho to apne aap ON")
                     },
                     fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { Hx.tick(view); confirmDel = true }) {
+            if (a.lock == 0) IconButton(onClick = { Hx.tick(view); confirmDel = true }) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            Switch(checked = a.enabled, onCheckedChange = { Hx.tick(view); onToggle(a, it) })
+            Switch(
+                checked = a.enabled, enabled = a.lock != 2,
+                onCheckedChange = { Hx.tick(view); onToggle(a, it) }
+            )
         }
     }
     if (confirmDel) {

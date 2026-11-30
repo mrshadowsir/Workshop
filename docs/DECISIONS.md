@@ -32,3 +32,4 @@ D28 Ring: notification me "Quest solve karo" action; jab tak solve nahi, har 8s 
 D29 Tone: Preview button sabse upar, file chunte hi auto-preview, 20s me auto stop.
 D30 Quests: hamesha exactly 3 ON (qOn3). Default Jod, Ghatao, Guna. Ek OFF => list ka agla OFF quest ON; ek ON => sabse purana ON wala OFF.
 D31 Ring: notification delete hone par deleteIntent + 2s check se wapas; app (launcher) kholne par ringing ho to seedha AlarmActivity (quest) khulti hai, MainActivity finish.
+D32 Do default alarms: 7:00 main (lock=1: delete nahi, pause ho sakta hai) + 8:00 backup (lock=2: delete/pause nahi; main pause hote hi apne aap ON, main ON hote hi backup OFF). ensureDefaults() har start par; syncBackup() toggle/reschedule par.

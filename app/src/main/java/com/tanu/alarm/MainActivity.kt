@@ -43,7 +43,7 @@ class MainActivity : ComponentActivity() {
             ss.ensureHapticsOn()
             Hx.enabled = ss.haptics
             // Default: 7:00 AM roz (sab din) alarm, pehli baar. Phir sab alarms schedule.
-            AlarmStore(this).seedDefault(this)
+            AlarmStore(this).ensureDefaults()
             AlarmScheduler.rescheduleAll(this)
         } catch (e: Exception) {
             File(filesDir, "crash.txt").writeText(android.util.Log.getStackTraceString(e).take(7000))

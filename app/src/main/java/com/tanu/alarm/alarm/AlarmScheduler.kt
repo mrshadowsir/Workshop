@@ -61,7 +61,22 @@ object AlarmScheduler {
         }
     }
 
+    /** Backup (lock=2) tabhi ON jab main (lock=1) pause ho */
+    fun syncBackup(ctx: Context) {
+        val store = AlarmStore(ctx)
+        val all = store.all()
+        val main = all.firstOrNull { it.lock == 1 } ?: return
+        val bk = all.firstOrNull { it.lock == 2 } ?: return
+        val want = !main.enabled
+        if (bk.enabled != want) {
+            val n = bk.copy(enabled = want)
+            store.save(n)
+            if (want) schedule(ctx, n) else cancel(ctx, n.id)
+        }
+    }
+
     fun rescheduleAll(ctx: Context) {
+        syncBackup(ctx)
         for (a in AlarmStore(ctx).all()) {
             if (a.enabled) schedule(ctx, a) else cancel(ctx, a.id)
         }

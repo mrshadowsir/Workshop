@@ -191,7 +191,8 @@ fun AppRoot(resumeTick: Int, onRefresh: () -> Unit) {
                                             streak = streak, questsDone = qDone, needPerm = needPerm,
                                             onPerm = { screen = "settings" },
                                             onEdit = { editing = it; screen = "editor" },
-                                            onToggle = { a, on ->
+                                            onToggle = toggle@{ a, on ->
+                                                if (a.lock == 2) return@toggle
                                                 val n = a.copy(enabled = on)
                                                 store.save(n)
                                                 if (on) {
@@ -199,9 +200,12 @@ fun AppRoot(resumeTick: Int, onRefresh: () -> Unit) {
                                                     val t = AlarmScheduler.nextTrigger(n)
                                                     Toast.makeText(ctx, "Alarm ${countdown(t - System.currentTimeMillis())} me bajega 💗", Toast.LENGTH_SHORT).show()
                                                 } else AlarmScheduler.cancel(ctx, n.id)
+                                                AlarmScheduler.syncBackup(ctx)
+                                                if (n.lock == 1 && !on) Toast.makeText(ctx, "8 baje ka backup alarm ON ho gaya 🔒", Toast.LENGTH_SHORT).show()
                                                 refresh()
                                             },
-                                            onDelete = { a ->
+                                            onDelete = del@{ a ->
+                                                if (a.lock != 0) return@del
                                                 AlarmScheduler.cancel(ctx, a.id)
                                                 store.delete(a.id)
                                                 refresh()
@@ -212,9 +216,14 @@ fun AppRoot(resumeTick: Int, onRefresh: () -> Unit) {
                                         EditorScreen(
                                             initial = editing,
                                             onSave = { h, m, days, label ->
-                                                val a = Alarm(editing?.id ?: store.newId(), h, m, days, label, true)
+                                                val ed = editing
+                                                val a = Alarm(
+                                                    ed?.id ?: store.newId(), h, m, days, label,
+                                                    if (ed != null && ed.lock == 2) ed.enabled else true, ed?.lock ?: 0
+                                                )
                                                 store.save(a)
-                                                AlarmScheduler.schedule(ctx, a)
+                                                if (a.enabled) AlarmScheduler.schedule(ctx, a)
+                                                AlarmScheduler.syncBackup(ctx)
                                                 refresh()
                                                 screen = "home"
                                                 val t = AlarmScheduler.nextTrigger(a)
