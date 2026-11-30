@@ -26,7 +26,12 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -210,6 +215,7 @@ private fun AlarmCard(
 ) {
     val view = LocalView.current
     val (t, ap) = timeParts(a.hour, a.minute)
+    var confirmDel by remember { mutableStateOf(false) }
     val appear = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(index * 90L)
@@ -241,10 +247,19 @@ private fun AlarmCard(
                     fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { Hx.tick(view); onDelete(a) }) {
+            IconButton(onClick = { Hx.tick(view); confirmDel = true }) {
                 Icon(Icons.Default.Delete, contentDescription = "Delete", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Switch(checked = a.enabled, onCheckedChange = { Hx.tick(view); onToggle(a, it) })
         }
+    }
+    if (confirmDel) {
+        AlertDialog(
+            onDismissRequest = { confirmDel = false },
+            title = { Text("Alarm delete karein? 🗑️") },
+            text = { Text("${timeParts(a.hour, a.minute).first} ${timeParts(a.hour, a.minute).second} ka alarm hamesha ke liye hat jayega.") },
+            confirmButton = { TextButton(onClick = { Hx.ok(view); confirmDel = false; onDelete(a) }) { Text("Haan, delete") } },
+            dismissButton = { TextButton(onClick = { Hx.tick(view); confirmDel = false }) { Text("Nahi") } }
+        )
     }
 }

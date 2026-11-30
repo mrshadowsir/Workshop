@@ -39,6 +39,8 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +73,8 @@ fun ToneScreen() {
     var playing by remember { mutableStateOf(false) }
     val holder = remember { arrayOfNulls<TonePlayer>(1) }
     DisposableEffect(Unit) { onDispose { holder[0]?.stop() } }
+    // Preview 20 sec baad apne aap band
+    LaunchedEffect(playing) { if (playing) { delay(20000); holder[0]?.stop(); playing = false } }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { u ->
         if (u != null) {
@@ -78,6 +82,8 @@ fun ToneScreen() {
                 ctx.contentResolver.takePersistableUriPermission(u, Intent.FLAG_GRANT_READ_URI_PERMISSION)
             } catch (e: Exception) { }
             st.toneUri = u.toString(); uri = u.toString()
+            holder[0]?.stop()
+            holder[0] = TonePlayer(ctx).also { it.start(false) }; playing = true
         }
     }
     Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -95,16 +101,6 @@ fun ToneScreen() {
                 )
             }
         }
-        Button(onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth().height(50.dp)) {
-            Text("📂 Apni ringtone chuno (file)")
-        }
-        if (uri.isNotBlank()) OutlinedButton(
-            onClick = { st.toneUri = ""; uri = "" }, modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) { Text("↩️ Default par wapas") }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Tanvi voice (default tune ke saath)", Modifier.weight(1f))
-            Switch(checked = voice, onCheckedChange = { voice = it; st.voice = it })
-        }
         Button(
             onClick = {
                 if (playing) {
@@ -113,8 +109,18 @@ fun ToneScreen() {
                     holder[0] = TonePlayer(ctx).also { it.start(false) }; playing = true
                 }
             },
-            modifier = Modifier.fillMaxWidth().height(50.dp)
-        ) { Text(if (playing) "⏹ Stop" else "▶️ Preview sunao") }
+            modifier = Modifier.fillMaxWidth().height(54.dp)
+        ) { Text(if (playing) "⏹ Preview band karo" else "▶️ Ringtone preview sunao") }
+        Button(onClick = { picker.launch(arrayOf("audio/*")) }, modifier = Modifier.fillMaxWidth().height(50.dp)) {
+            Text("📂 Apni ringtone chuno (file)")
+        }
+        if (uri.isNotBlank()) OutlinedButton(
+            onClick = { holder[0]?.stop(); playing = false; st.toneUri = ""; uri = "" }, modifier = Modifier.fillMaxWidth().height(50.dp)
+        ) { Text("↩️ Default par wapas") }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Tanvi voice (default tune ke saath)", Modifier.weight(1f))
+            Switch(checked = voice, onCheckedChange = { voice = it; st.voice = it })
+        }
     }
 }
 

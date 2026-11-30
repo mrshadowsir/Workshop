@@ -121,9 +121,9 @@ fun PermGate(resumeTick: Int, critical: Boolean, onRefresh: () -> Unit, onSkip: 
 fun QuestsScreen() {
     val ctx = LocalContext.current
     val view = LocalView.current
-    val st = remember { SettingsStore(ctx).also { it.ensureQuestMin(Quests.all.map { q -> q.id }) } }
+    val st = remember { SettingsStore(ctx) }
     var count by remember { mutableIntStateOf(st.questCount) }
-    var off by remember { mutableStateOf(st.disabledQuests()) }
+    var on by remember { mutableStateOf(st.enabledQuests()) }
     var trying by remember { mutableStateOf<QuestDef?>(null) }
 
     LazyColumn(
@@ -135,7 +135,7 @@ fun QuestsScreen() {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("🎯 Alarm band karne ke liye quests", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     Text(
-                        "Har alarm par itne quests random aayenge (16 me se, jo ON hain). Kam se kam 3 quests ON rehte hain. Sab solve karo tab alarm band hoga.",
+                        "Har alarm par itne quests random aayenge (jo ON hain unme se). Default me 3 ON hain, kam se kam 3 ON rehte hain. Sab solve karo tab alarm band hoga.",
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -159,16 +159,14 @@ fun QuestsScreen() {
                     }
                     TextButton(onClick = { Hx.tick(view); trying = q }) { Text("Try ▶") }
                     Switch(
-                        checked = q.id !in off,
-                        onCheckedChange = { on ->
-                            val onCount = Quests.all.count { it.id !in off }
-                            if (!on && onCount <= 3) {
+                        checked = q.id in on,
+                        onCheckedChange = { want ->
+                            if (st.setQuestOn(q.id, want)) {
+                                Hx.tick(view)
+                                on = st.enabledQuests()
+                            } else {
                                 Hx.bad(view)
                                 Toast.makeText(ctx, "Kam se kam 3 quests ON rehne chahiye 💗", Toast.LENGTH_SHORT).show()
-                            } else {
-                                Hx.tick(view)
-                                st.setQuestOff(q.id, !on)
-                                off = st.disabledQuests()
                             }
                         }
                     )

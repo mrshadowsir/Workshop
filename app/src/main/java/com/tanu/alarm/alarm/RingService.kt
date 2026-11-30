@@ -29,6 +29,10 @@ class RingService : Service() {
         @Volatile
         var ringing = false
 
+        /** AlarmActivity abhi screen par dikh rahi hai? */
+        @Volatile
+        var uiVisible = false
+
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, RingService::class.java))
         }
@@ -57,7 +61,9 @@ class RingService : Service() {
         val n = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("Good Morning Tanvi 💗")
-            .setContentText(if (label.isBlank()) "Uth jao, alarm baj raha hai" else label)
+            .setContentText(if (label.isBlank()) "Band karne ke liye pehle quest solve karo 👉 yahan dabao" else "$label • quest solve karo 👉")
+            .addAction(android.R.drawable.ic_menu_edit, "Quest solve karo", pi)
+            .setAutoCancel(false)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -113,6 +119,16 @@ class RingService : Service() {
         // Screen open karne ki koshish (full-screen intent fail ho to)
         try { startActivity(open) } catch (e: Exception) { }
 
+        // Jab tak quest solve nahi: agar screen par nahi hai to har 8 sec me wapas lane ki koshish
+        val retry = object : Runnable {
+            override fun run() {
+                if (!ringing) return
+                if (!uiVisible) { try { startActivity(open) } catch (e: Exception) { } }
+                handler.postDelayed(this, 8000)
+            }
+        }
+        handler.postDelayed(retry, 8000)
+
         // Safety: 15 min baad band (battery bachane ke liye)
         handler.postDelayed({ stopSelf() }, 15 * 60 * 1000L)
         return START_NOT_STICKY
@@ -129,6 +145,7 @@ class RingService : Service() {
 
     override fun onDestroy() {
         ringing = false
+        uiVisible = false
         handler.removeCallbacksAndMessages(null)
         player?.stop(); player = null
         try {

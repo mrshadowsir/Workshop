@@ -26,3 +26,7 @@ D22 UI effects: twinkle sitare (Backdrop), shimmer header, staggered alarm cards
 D23 Haptics default ON (SettingsStore default true + is update par ek baar force ON; Settings me band kar sakte ho).
 D24 Android 14+/16: setAlarmClock ko USE_EXACT_ALARM/SCHEDULE_EXACT_ALARM chahiye (SecurityException crash). Manifest me dono add + schedule() try/catch fallback.
 D25 Quests: kam se kam 3 ON compulsory (UI block + toast). Agar saved state me <3 ON ho (jaise sab OFF) to auto sab ON.
+D26 Quests ab "qOn" (enabled set) me; default sirf 3 ON (add, pattern, riddle), kam se kam 3 ON. Purani off-set state ignore.
+D27 Delete alarm: confirm dialog (ek click me delete nahi).
+D28 Ring: notification me "Quest solve karo" action; jab tak solve nahi, har 8s screen par wapas lane ki best-effort koshish (Android background-start limits ke karan guaranteed nahi). Sirf quest solve ya Sorry skip se band.
+D29 Tone: Preview button sabse upar, file chunte hi auto-preview, 20s me auto stop.

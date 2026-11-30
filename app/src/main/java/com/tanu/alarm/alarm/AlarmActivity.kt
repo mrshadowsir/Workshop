@@ -16,6 +16,16 @@ import com.tanu.alarm.ui.Quests
 import com.tanu.alarm.ui.TanuTheme
 
 class AlarmActivity : ComponentActivity() {
+    override fun onStart() {
+        super.onStart()
+        RingService.uiVisible = true
+    }
+
+    override fun onStop() {
+        RingService.uiVisible = false
+        super.onStop()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (Build.VERSION.SDK_INT >= 27) {

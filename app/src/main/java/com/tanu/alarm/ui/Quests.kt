@@ -85,9 +85,8 @@ object Quests {
     fun get(id: String): QuestDef = all.firstOrNull { it.id == id } ?: all[0]
 
     fun enabledPool(st: SettingsStore): List<String> {
-        st.ensureQuestMin(all.map { it.id })
-        val off = st.disabledQuests()
-        val pool = all.map { it.id }.filter { it !in off }
+        val on = st.enabledQuests()
+        val pool = all.map { it.id }.filter { it in on }
         return pool.ifEmpty { all.map { it.id } }
     }
 

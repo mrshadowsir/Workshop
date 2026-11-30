@@ -76,6 +76,8 @@ class AlarmStore(ctx: Context) {
     }
 }
 
+val DEFAULT_QUESTS = setOf("add", "pattern", "riddle")
+
 class SettingsStore(ctx: Context) {
     private val p = ctx.applicationContext.getSharedPreferences("tanu_settings", Context.MODE_PRIVATE)
 
@@ -110,18 +112,21 @@ class SettingsStore(ctx: Context) {
         get() = p.getInt("questsDone", 0)
         set(v) = p.edit().putInt("questsDone", v).apply()
 
-    fun disabledQuests(): Set<String> = HashSet(p.getStringSet("qOff", emptySet()) ?: emptySet())
-
-    /** Kam se kam 3 quests hamesha ON. Agar kam bache (ya sab OFF), to sab ON kar do. */
-    fun ensureQuestMin(allIds: List<String>) {
-        val off = disabledQuests()
-        if (allIds.count { it !in off } < 3) p.edit().putStringSet("qOff", HashSet<String>()).apply()
+    /** Default sirf 3 quests ON. Kam se kam 3 hamesha ON (naya key "qOn" => purani galat state hat jati hai). */
+    fun enabledQuests(): Set<String> {
+        val s = p.getStringSet("qOn", null)
+        return if (s == null || s.size < 3) HashSet(DEFAULT_QUESTS) else HashSet(s)
     }
 
-    fun setQuestOff(id: String, off: Boolean) {
-        val s = HashSet(disabledQuests())
-        if (off) s.add(id) else s.remove(id)
-        p.edit().putStringSet("qOff", s).apply()
+    /** false return = 3 se kam ho jate, isliye change nahi hua */
+    fun setQuestOn(id: String, on: Boolean): Boolean {
+        val s = HashSet(enabledQuests())
+        if (on) s.add(id) else {
+            if (s.size <= 3) return false
+            s.remove(id)
+        }
+        p.edit().putStringSet("qOn", s).apply()
+        return true
     }
 
     var gentle: Boolean
