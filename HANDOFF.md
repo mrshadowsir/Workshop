@@ -3,11 +3,11 @@ GOAL: Tanu (GF) ke liye beautiful alarm app; silent/DND me bhi full sound+vibrat
 VERSION: 1.2.0
 STACK: Kotlin + Jetpack Compose (Material3), minSdk 26, AlarmManager.setAlarmClock, Foreground Service (sirf ringing me), GitHub Actions debug APK
 PHASE: v1.1 changes coded (T25-T30), awaiting user test
-DONE: T00-T24 (v1.0) + T25 password hata diya, T26 permission gate pehle, T27 naya logo, T28 default 7AM roz alarm, T29 16 quests, T30 haptics+animations, T31 Sorry button skip (10/20/30 taps), T32 Play Protect fix, T33 crash fix + crash reporter, T37 delete confirm + default 3 quests + ring retry + preview top, T36 min 3 quests ON, T35 USE_EXACT_ALARM fix, T34 logo T + app naam ST + UI effects + haptics default ON
+DONE: T00-T24 (v1.0) + T25 password hata diya, T26 permission gate pehle, T27 naya logo, T28 default 7AM roz alarm, T29 16 quests, T30 haptics+animations, T31 Sorry button skip (10/20/30 taps), T32 Play Protect fix, T33 crash fix + crash reporter, T39 notification sticky + app khulte hi quest, T38 quests exactly-3 swap, T37 delete confirm + default 3 quests + ring retry + preview top, T36 min 3 quests ON, T35 USE_EXACT_ALARM fix, T34 logo T + app naam ST + UI effects + haptics default ON
 SAFE_BASE_TASK: none
 SAFE_BASE_ZIP: none
 ACTIVE_TASK: none
-NEXT: T37 test; errors -> `error:`
+NEXT: T39 test; errors -> `error:`
 BUILD: REQUIRED - NOT RUN (no network/Gradle here)
 TEST: NOT RUN
 DEVICE_TEST: pending

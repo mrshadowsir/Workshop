@@ -3,6 +3,7 @@ package com.tanu.alarm
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.Button
@@ -27,6 +28,9 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // Alarm baj raha hai to pehle quest screen, app baad me
+        if (openQuestIfRinging()) return
+
         // Pichli baar crash hua tha? Error dikhao (copy karke bhej sakte ho)
         val crash = File(filesDir, "crash.txt")
         if (crash.exists()) {
@@ -48,6 +52,18 @@ class MainActivity : ComponentActivity() {
         }
         enableEdgeToEdge()
         setContent { AppRoot(resumeTick.intValue) { resumeTick.intValue++ } }
+    }
+
+    private fun openQuestIfRinging(): Boolean {
+        if (!com.tanu.alarm.alarm.RingService.ringing) return false
+        try {
+            startActivity(
+                Intent(this, com.tanu.alarm.alarm.AlarmActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            )
+        } catch (e: Exception) { return false }
+        finish()
+        return true
     }
 
     private fun showCrash(f: File) {
@@ -85,6 +101,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (openQuestIfRinging()) return
         resumeTick.intValue++
     }
 }

@@ -30,3 +30,5 @@ D26 Quests ab "qOn" (enabled set) me; default sirf 3 ON (add, pattern, riddle), 
 D27 Delete alarm: confirm dialog (ek click me delete nahi).
 D28 Ring: notification me "Quest solve karo" action; jab tak solve nahi, har 8s screen par wapas lane ki best-effort koshish (Android background-start limits ke karan guaranteed nahi). Sirf quest solve ya Sorry skip se band.
 D29 Tone: Preview button sabse upar, file chunte hi auto-preview, 20s me auto stop.
+D30 Quests: hamesha exactly 3 ON (qOn3). Default Jod, Ghatao, Guna. Ek OFF => list ka agla OFF quest ON; ek ON => sabse purana ON wala OFF.
+D31 Ring: notification delete hone par deleteIntent + 2s check se wapas; app (launcher) kholne par ringing ho to seedha AlarmActivity (quest) khulti hai, MainActivity finish.

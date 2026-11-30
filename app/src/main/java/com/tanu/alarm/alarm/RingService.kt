@@ -42,11 +42,22 @@ class RingService : Service() {
     private var wl: PowerManager.WakeLock? = null
     private var savedFilter = -1
     private val handler = Handler(Looper.getMainLooper())
+    private var notif: android.app.Notification? = null
+
+    private fun repost() {
+        try {
+            notif?.let { (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager).notify(NOTIF_ID, it) }
+        } catch (e: Exception) { }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (ringing) return START_NOT_STICKY
+        if (ringing) {
+            // Notification swipe/dismiss hui to turant wapas laga do
+            if (intent?.action == "repost") repost()
+            return START_NOT_STICKY
+        }
         ringing = true
         val id = intent?.getIntExtra("id", -1) ?: -1
         val label = AlarmStore(this).get(id)?.label ?: ""
@@ -64,6 +75,12 @@ class RingService : Service() {
             .setContentText(if (label.isBlank()) "Band karne ke liye pehle quest solve karo 👉 yahan dabao" else "$label • quest solve karo 👉")
             .addAction(android.R.drawable.ic_menu_edit, "Quest solve karo", pi)
             .setAutoCancel(false)
+            .setDeleteIntent(
+                PendingIntent.getService(
+                    this, 2, Intent(this, RingService::class.java).setAction("repost"),
+                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                )
+            )
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -71,6 +88,7 @@ class RingService : Service() {
             .setFullScreenIntent(pi, true)
             .setContentIntent(pi)
             .build()
+        notif = n
         if (Build.VERSION.SDK_INT >= 29) {
             startForeground(NOTIF_ID, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
         } else {
@@ -120,14 +138,22 @@ class RingService : Service() {
         try { startActivity(open) } catch (e: Exception) { }
 
         // Jab tak quest solve nahi: agar screen par nahi hai to har 8 sec me wapas lane ki koshish
+        var tick = 0
         val retry = object : Runnable {
             override fun run() {
                 if (!ringing) return
-                if (!uiVisible) { try { startActivity(open) } catch (e: Exception) { } }
-                handler.postDelayed(this, 8000)
+                tick++
+                // Har 2 sec: notification gayab ho gayi to wapas
+                try {
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    if (nm.activeNotifications.none { it.id == NOTIF_ID }) repost()
+                } catch (e: Exception) { }
+                // Har 8 sec: screen par nahi hai to quest screen wapas
+                if (tick % 4 == 0 && !uiVisible) { try { startActivity(open) } catch (e: Exception) { } }
+                handler.postDelayed(this, 2000)
             }
         }
-        handler.postDelayed(retry, 8000)
+        handler.postDelayed(retry, 2000)
 
         // Safety: 15 min baad band (battery bachane ke liye)
         handler.postDelayed({ stopSelf() }, 15 * 60 * 1000L)

@@ -135,7 +135,7 @@ fun QuestsScreen() {
                 Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text("🎯 Alarm band karne ke liye quests", fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                     Text(
-                        "Har alarm par itne quests random aayenge (jo ON hain unme se). Default me 3 ON hain, kam se kam 3 ON rehte hain. Sab solve karo tab alarm band hoga.",
+                        "Har alarm par itne quests random aayenge (jo ON hain unme se). Hamesha 3 quests ON rehte hain: ek OFF karo to agla apne aap ON, ek ON karo to sabse purana OFF. Sab solve karo tab alarm band hoga.",
                         fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -161,12 +161,17 @@ fun QuestsScreen() {
                     Switch(
                         checked = q.id in on,
                         onCheckedChange = { want ->
-                            if (st.setQuestOn(q.id, want)) {
-                                Hx.tick(view)
-                                on = st.enabledQuests()
-                            } else {
-                                Hx.bad(view)
-                                Toast.makeText(ctx, "Kam se kam 3 quests ON rehne chahiye 💗", Toast.LENGTH_SHORT).show()
+                            val before = st.enabledQuests()
+                            st.toggleQuest(q.id, want, Quests.all.map { it.id })
+                            on = st.enabledQuests()
+                            Hx.tick(view)
+                            val swapped = if (want) before - on else on - before
+                            swapped.firstOrNull()?.let { sid ->
+                                val d = Quests.get(sid)
+                                Toast.makeText(
+                                    ctx, if (want) "${d.emoji} ${d.title} OFF ho gaya (3 hi ON rehte hain)" else "${d.emoji} ${d.title} ON ho gaya",
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     )

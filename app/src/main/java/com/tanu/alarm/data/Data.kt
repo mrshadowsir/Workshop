@@ -76,7 +76,7 @@ class AlarmStore(ctx: Context) {
     }
 }
 
-val DEFAULT_QUESTS = setOf("add", "pattern", "riddle")
+val DEFAULT_QUESTS = listOf("add", "sub", "mul")
 
 class SettingsStore(ctx: Context) {
     private val p = ctx.applicationContext.getSharedPreferences("tanu_settings", Context.MODE_PRIVATE)
@@ -112,21 +112,35 @@ class SettingsStore(ctx: Context) {
         get() = p.getInt("questsDone", 0)
         set(v) = p.edit().putInt("questsDone", v).apply()
 
-    /** Default sirf 3 quests ON. Kam se kam 3 hamesha ON (naya key "qOn" => purani galat state hat jati hai). */
-    fun enabledQuests(): Set<String> {
-        val s = p.getStringSet("qOn", null)
-        return if (s == null || s.size < 3) HashSet(DEFAULT_QUESTS) else HashSet(s)
+    /** Hamesha exactly 3 quests ON (order me). Default: sabse upar ke 3. Naya key => purani state hat jati hai. */
+    fun enabledList(): List<String> {
+        val l = p.getString("qOn3", null)?.split(",")?.filter { it.isNotBlank() }
+        return if (l == null || l.size != 3) DEFAULT_QUESTS else l
     }
 
-    /** false return = 3 se kam ho jate, isliye change nahi hua */
-    fun setQuestOn(id: String, on: Boolean): Boolean {
-        val s = HashSet(enabledQuests())
-        if (on) s.add(id) else {
-            if (s.size <= 3) return false
-            s.remove(id)
+    fun enabledQuests(): Set<String> = enabledList().toSet()
+
+    /**
+     * OFF karo => list me agla OFF quest apne aap ON. ON karo => sabse purana ON wala OFF.
+     * Hamesha 3 hi ON rehte hain.
+     */
+    fun toggleQuest(id: String, on: Boolean, allIds: List<String>) {
+        val l = enabledList().toMutableList()
+        if (on) {
+            if (id in l) return
+            l.add(id); l.removeAt(0)
+        } else {
+            val pos = l.indexOf(id)
+            if (pos < 0) return
+            val start = allIds.indexOf(id)
+            var repl: String? = null
+            for (k in 1..allIds.size) {
+                val c = allIds[(start + k) % allIds.size]
+                if (c !in l) { repl = c; break }
+            }
+            if (repl != null) l[pos] = repl
         }
-        p.edit().putStringSet("qOn", s).apply()
-        return true
+        p.edit().putString("qOn3", l.joinToString(",")).apply()
     }
 
     var gentle: Boolean
