@@ -112,6 +112,12 @@ class SettingsStore(ctx: Context) {
 
     fun disabledQuests(): Set<String> = HashSet(p.getStringSet("qOff", emptySet()) ?: emptySet())
 
+    /** Kam se kam 3 quests hamesha ON. Agar kam bache (ya sab OFF), to sab ON kar do. */
+    fun ensureQuestMin(allIds: List<String>) {
+        val off = disabledQuests()
+        if (allIds.count { it !in off } < 3) p.edit().putStringSet("qOff", HashSet<String>()).apply()
+    }
+
     fun setQuestOff(id: String, off: Boolean) {
         val s = HashSet(disabledQuests())
         if (off) s.add(id) else s.remove(id)

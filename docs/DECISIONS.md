@@ -25,3 +25,4 @@ D21 Logo: gradient tile par bada "T" + dil + sitare; app ke andar glow halo, shi
 D22 UI effects: twinkle sitare (Backdrop), shimmer header, staggered alarm cards, pulse "+" button, home par 6 falling hearts. Sab sirf foreground me.
 D23 Haptics default ON (SettingsStore default true + is update par ek baar force ON; Settings me band kar sakte ho).
 D24 Android 14+/16: setAlarmClock ko USE_EXACT_ALARM/SCHEDULE_EXACT_ALARM chahiye (SecurityException crash). Manifest me dono add + schedule() try/catch fallback.
+D25 Quests: kam se kam 3 ON compulsory (UI block + toast). Agar saved state me <3 ON ho (jaise sab OFF) to auto sab ON.
