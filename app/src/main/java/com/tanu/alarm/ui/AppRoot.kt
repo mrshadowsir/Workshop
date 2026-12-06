@@ -26,6 +26,8 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.NavigationDrawerItem
@@ -169,14 +171,14 @@ fun AppRoot(resumeTick: Int, onRefresh: () -> Unit) {
                         },
                         bottomBar = {
                             if (screen != "editor") {
-                                androidx.compose.material3.NavigationBar(modifier = Modifier.neonTopLine(), containerColor = MaterialTheme.colorScheme.surface) {
+                                NavigationBar(modifier = Modifier.neonTopLine(), containerColor = MaterialTheme.colorScheme.surface) {
                                     listOf(
                                         Triple("home", "⏰", "Alarms"),
                                         Triple("quests", "🎮", "Games"),
                                         Triple("notes", "💌", "Notes"),
                                         Triple("settings", "⚙️", "Settings")
                                     ).forEach { (key, em, lb) ->
-                                        androidx.compose.material3.NavigationBarItem(
+                                        NavigationBarItem(
                                             selected = screen == key,
                                             onClick = { go(key) },
                                             icon = { Text(em, fontSize = 22.sp) },
