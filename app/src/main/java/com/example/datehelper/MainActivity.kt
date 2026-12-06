@@ -133,6 +133,32 @@ fun HomeScreen() {
                 }
             }
 
+            // Auto mode (Accessibility) card
+            val accOn by Automation.connected
+            GlassCard {
+                Text(
+                    if (accOn) "🤖 Auto mode ON ✅" else "🤖 Auto mode OFF ⚠️",
+                    fontWeight = FontWeight.Bold, fontSize = 18.sp
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    if (accOn) "Assistant date khud badal dega aur Settings screen parde ke peeche rahegi."
+                    else "Date khud badalne ke liye: Accessibility → Installed apps → Date Helper → ON. Agar ON nahi ho raha to 'App info' → ⋮ → Allow restricted settings.",
+                    fontSize = 13.sp, color = Color.DarkGray
+                )
+                Spacer(Modifier.height(10.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Pill("⚙ Accessibility", selected = !accOn) {
+                        ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                    }
+                    Pill("ℹ App info", selected = false) {
+                        ctx.startActivity(
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
+                        )
+                    }
+                }
+            }
+
             // Big start button
             Box(
                 Modifier
@@ -198,13 +224,13 @@ fun HomeScreen() {
                 Text("📖 Kaise kaam karta hai", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 Spacer(Modifier.height(8.dp))
                 listOf(
-                    "1️⃣  Bubble chalu karo, phir app band kar do, bubble chalta rahega",
-                    "2️⃣  Bubble screen ke side me chipka rehta hai, tap karo to chhota menu khulta hai",
-                    "3️⃣  Menu me: ▶ Date +$days (timer $seconds sec)",
-                    "4️⃣  Timer khatam hone par kuch khud nahi khulta, bubble 🔄 ho jata hai. Use tap karke 🔄 Auto-set time ON dabao",
-                    "5️⃣  ❌ Assistant band: bubble yahin se close karo",
-                    "💡  Bubble drag karo, wo apne aap side me chipak jayega"
-                ).forEach { Text(it, fontSize = 14.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+                    "1️⃣  Auto mode ON karo (ek baar) aur bubble chalu karo",
+                    "2️⃣  Kisi bhi app me bubble tap karo, chhota menu khulega",
+                    "3️⃣  ▶ Date +$days dabao: assistant khud Auto-set OFF karke date set karega (parda dikhega, koi settings nahi)",
+                    "4️⃣  Bubble me $seconds sec countdown, phir bubble green 🔄 ho jata hai",
+                    "5️⃣  🔄 Auto-set time ON dabao: date wapas asli ho jayegi",
+                    "6️⃣  ❌ Assistant band: bubble yahin se close karo"
+                )).forEach { Text(it, fontSize = 14.sp, modifier = Modifier.padding(vertical = 3.dp)) }
             }
 
             Text(

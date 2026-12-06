@@ -47,6 +47,7 @@ class FloatingService : Service() {
     private var finished = false
     private var menuOpen = false
     private var bubbleAdded = false
+    private var cover: LinearLayout? = null
 
     private val d by lazy { resources.displayMetrics.density }
     private fun dp(v: Int) = (v * d).toInt()
@@ -236,17 +237,28 @@ class FloatingService : Service() {
 
     private fun startFlow() {
         hideMenu()
-        if (counting) return
+        if (counting || Automation.task != null) return
+        showCover("⏳ Date +${prefs.days} set ho rahi hai...")
+        val started = Automation.start(this, Automation.Task.DATE_FORWARD, prefs.days) { ok ->
+            hideCover()
+            if (ok) {
+                prefs.uses = prefs.uses + 1
+                Toast.makeText(this, "✅ Date set: ${targetDateText()}", Toast.LENGTH_SHORT).show()
+                startCountdown()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Auto nahi hua. Settings khuli hain, manual set karo",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+        if (!started) { hideCover(); needAccessibility() }
+    }
+
+    private fun startCountdown() {
         counting = true
-        prefs.uses = prefs.uses + 1
-
-        Toast.makeText(
-            this,
-            "1) Auto-set time OFF karo\n2) Date set karo: ${targetDateText()}",
-            Toast.LENGTH_LONG
-        ).show()
-        openDateSettings()
-
+        finished = false
         bubble.background = gradient("#FF6F00", "#FFC107", oval = true)
         timer?.cancel()
         timer = object : CountDownTimer(prefs.seconds * 1000L, 1000L) {
@@ -254,21 +266,92 @@ class FloatingService : Service() {
                 bubble.text = ((ms / 1000) + 1).toString()
             }
 
-            override fun onFinish() {
-                counting = false
-                finished = true
-                bubble.text = "🔄"
-                bubble.background = gradient("#00BFA5", "#2979FF", oval = true)
-            }
+            override fun onFinish() { markFinished() }
         }.start()
+    }
+
+    private fun markFinished() {
+        counting = false
+        finished = true
+        bubble.text = "🔄"
+        bubble.background = gradient("#00BFA5", "#2979FF", oval = true)
     }
 
     private fun autoOn() {
         hideMenu()
+        if (Automation.task != null) return
         timer?.cancel()
-        resetBubble()
-        Toast.makeText(this, "Auto-set time ON karo", Toast.LENGTH_LONG).show()
-        openDateSettings()
+        counting = false
+        showCover("🔄 Auto-set time ON ho raha hai...")
+        val started = Automation.start(this, Automation.Task.AUTO_ON, 0) { ok ->
+            hideCover()
+            if (ok) {
+                resetBubble()
+                Toast.makeText(this, "✅ Auto-set time ON, date wapas asli", Toast.LENGTH_SHORT).show()
+            } else {
+                markFinished()
+                Toast.makeText(
+                    this,
+                    "Auto nahi hua. Settings khuli hain, ON karo",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+        if (!started) { hideCover(); markFinished(); needAccessibility() }
+    }
+
+    private fun needAccessibility() {
+        Toast.makeText(
+            this,
+            "Pehle Accessibility me Date Helper ON karo",
+            Toast.LENGTH_LONG
+        ).show()
+        startActivity(
+            Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+    }
+
+    // Settings screen chhupane ke liye full-screen parda
+    private fun showCover(msg: String) {
+        if (cover != null) return
+        val v = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            background = gradient("#6A1B9A", "#FF6F00", radiusDp = 0)
+            isClickable = true
+            addView(TextView(this@FloatingService).apply {
+                text = "📅"; textSize = 56f; gravity = Gravity.CENTER
+            })
+            addView(TextView(this@FloatingService).apply {
+                text = msg; textSize = 20f; gravity = Gravity.CENTER
+                setTextColor(Color.WHITE); setTypeface(typeface, Typeface.BOLD)
+            })
+            addView(TextView(this@FloatingService).apply {
+                text = "\n(Rokne ke liye tap karo)"; textSize = 12f; gravity = Gravity.CENTER
+                setTextColor(Color.parseColor("#CCFFFFFF"))
+            })
+            setOnClickListener { Automation.cancel(); hideCover() }
+        }
+        val lp = WindowManager.LayoutParams(
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                    WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.OPAQUE
+        )
+        wm.addView(v, lp)
+        cover = v
+        // safety: 30 sec baad parda apne aap hat jaye
+        v.postDelayed({
+            if (cover === v) { Automation.cancel(); hideCover() }
+        }, 30_000)
+    }
+
+    private fun hideCover() {
+        cover?.let { runCatching { wm.removeView(it) } }
+        cover = null
     }
 
     private fun resetBubble() {
@@ -305,6 +388,8 @@ class FloatingService : Service() {
 
     override fun onDestroy() {
         timer?.cancel()
+        Automation.cancel()
+        hideCover()
         hideMenu()
         if (bubbleAdded) wm.removeView(bubble)
         ServiceState.running.value = false
