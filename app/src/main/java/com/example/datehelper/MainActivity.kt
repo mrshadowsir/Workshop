@@ -204,7 +204,7 @@ fun HomeScreen() {
                     "4️⃣  Timer khatam hone par kuch khud nahi khulta, bubble 🔄 ho jata hai. Use tap karke 🔄 Auto-set time ON dabao",
                     "5️⃣  ❌ Assistant band: bubble yahin se close karo",
                     "💡  Bubble drag karo, wo apne aap side me chipak jayega"
-                )).forEach { Text(it, fontSize = 14.sp, modifier = Modifier.padding(vertical = 3.dp)) }
+                ).forEach { Text(it, fontSize = 14.sp, modifier = Modifier.padding(vertical = 3.dp)) }
             }
 
             Text(

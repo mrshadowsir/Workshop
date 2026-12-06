@@ -4,6 +4,7 @@ import android.app.*
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.graphics.PixelFormat
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -78,7 +79,7 @@ class FloatingService : Service() {
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(Color.parseColor(c1), Color.parseColor(c2))
         ).apply {
-            if (oval) shape = GradientDrawable.OVAL else cornerRadius = dp(radiusDp).toFloat()
+            if (oval) { shape = GradientDrawable.OVAL } else { cornerRadius = dp(radiusDp).toFloat() }
         }
 
     private fun buildBubble() {
@@ -295,7 +296,10 @@ class FloatingService : Service() {
             .setContentTitle("Date Helper assistant chalu hai")
             .setContentText("Bubble tap karo menu ke liye")
             .setSmallIcon(android.R.drawable.ic_menu_my_calendar)
-            .addAction(Notification.Action.Builder(null, "Band karo", stop).build())
+            .addAction(Notification.Action.Builder(
+                Icon.createWithResource(this, android.R.drawable.ic_menu_close_clear_cancel),
+                "Band karo", stop
+            ).build())
             .build()
     }
 
