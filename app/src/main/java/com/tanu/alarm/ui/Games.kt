@@ -100,16 +100,16 @@ fun MatchGame(onSolved: () -> Unit) {
     val view = LocalView.current
     val pairs = 6
     val cards = remember { matchEmojis.shuffled().take(pairs).let { (it + it).shuffled() } }
-    var open by remember { mutableStateOf(listOf<Int>()) }
+    var faceUp by remember { mutableStateOf(listOf<Int>()) }
     var matched by remember { mutableStateOf(setOf<Int>()) }
     var moves by remember { mutableIntStateOf(0) }
     var busy by remember { mutableStateOf(false) }
 
-    LaunchedEffect(open) {
-        if (open.size == 2) {
+    LaunchedEffect(faceUp) {
+        if (faceUp.size == 2) {
             busy = true
-            val a = open[0]
-            val b = open[1]
+            val a = faceUp[0]
+            val b = faceUp[1]
             moves++
             if (cards[a] == cards[b]) {
                 delay(300)
@@ -121,7 +121,7 @@ fun MatchGame(onSolved: () -> Unit) {
                 delay(800)
                 Hx.bad(view)
             }
-            open = emptyList()
+            faceUp = emptyList()
             busy = false
         }
     }
@@ -136,7 +136,7 @@ fun MatchGame(onSolved: () -> Unit) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for (c in 0 until 3) {
                     val i = r * 3 + c
-                    val up = i in open || i in matched
+                    val up = i in faceUp || i in matched
                     val bg = when {
                         i in matched -> MaterialTheme.colorScheme.primaryContainer
                         up -> MaterialTheme.colorScheme.surface
@@ -150,7 +150,7 @@ fun MatchGame(onSolved: () -> Unit) {
                             .background(bg)
                             .clickable(enabled = !busy && !up) {
                                 Hx.tick(view)
-                                open = open + i
+                                faceUp = faceUp + i
                             },
                         contentAlignment = Alignment.Center
                     ) {
