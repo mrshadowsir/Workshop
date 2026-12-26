@@ -1,0 +1,12 @@
+secrets/password.txt
+.env
+*.jks
+*.keystore
+local.properties
+build/
+.gradle/
+*.apk
+*.aab
+*.zip
+.idea/
+__pycache__/
